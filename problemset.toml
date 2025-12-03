@@ -1,0 +1,3 @@
+[template]
+    template_path = "./templates/default.html"
+    sample_template_path = "./templates/sample_default.html"

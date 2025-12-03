@@ -1,0 +1,11 @@
+services:
+  sakumon:
+    image: ghcr.io/nafmo2/sakumon-image:latest
+    # container_name は自動生成されます（プロジェクト名ベース）
+    volumes:
+      - .:/root/app
+    stdin_open: true
+    tty: true
+    environment:
+      - TZ=Asia/Tokyo
+    

@@ -1,0 +1,43 @@
+name: Run test
+on:
+  push:
+    paths-ignore:
+    - '**.md'
+    - 'docs/**'
+    - .github/**
+
+jobs:
+  Rime-and-statement-manager:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/nafmo2/sakumon-image:latest
+      volumes:
+        - /github/workspace:/root/app
+    permissions:
+      contents: read
+      packages: read
+      attestations: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: make constraints
+        run: ss-manager run --keep-going -c
+
+      - name: Rime test
+        run: rime test --keep_going --precise --jobs 4 
+
+      - name: Embed constraints and testcases to statements
+        run: ss-manager run --keep-going -o md 
+
+      - name: Make HTMLs
+        run: python3 script/make_statment_html.py
+
+      - name: Check filenames
+        run: python3 script/check_filename.py
+
+      - name: Check HTMLs
+        run: python3 script/check_html.py
+
+      # - name: Upload testcases
+      #   run: export YUKICODER_API_TOKEN=${{secrets.YUKICODER_API_TOKEN}} && rime pack && python3 script/testcase_uploader.py

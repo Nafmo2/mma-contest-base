@@ -1,0 +1,12 @@
+{% if sample_data.input_text is defined %}
+```sample-input
+{{ sample_data.input_text }}```{% endif %}
+{% if sample_data.output_text is defined %}
+```sample-output
+{{ sample_data.output_text }}```{% endif %}
+{% if sample_data.md_text is defined %}
+{{ sample_data.md_text }}
+{% endif %}
+{% if sample_data.explanation_text is defined %}
+{{ sample_data.explanation_text }}
+{% endif %}

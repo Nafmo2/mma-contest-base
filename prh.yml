@@ -1,0 +1,53 @@
+version: 1
+rules:
+  # 句読点を統一
+  - expected: 、
+    pattern:
+      - ，
+    prh: "全角カンマではなく，全角読点（、）を使用してください。"
+  - expected: 。
+    pattern:
+      - ．
+    prh: "全角ピリオドではなく，全角句点（。）を使用してください。"
+
+  - expected: $1 $
+    # ひらがな・カタカナ・漢字のいずれかにマッチ
+    pattern: /([\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Han}])\$/g
+    prh: "TeX記法 ($) の前に半角スペースが必要です。"
+  - expected: $ $1
+    pattern: /\$([\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Han}])/g
+    prh: "TeX記法 ($) の後に半角スペースが必要です。"
+  
+  # 日本語に挟まれた数字をTeX記法で囲む
+  # 例: "問題100問" -> "問題 $100$ 問" 
+  # 例外： 100cm などの単位 → TeX の中へ
+  # 両端が日本語であることから，TeX数式モードの外であることを認識している
+  # 単位などでアルファベットを使う場合は注意！
+  - expected: $1 $$2$ $3
+    pattern: /([\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Han}．。，、,.]|^)(\d+)([\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Han}．。，、,.])/g
+    prh: "日本語に囲まれた数値は、TeX記法 ($) で囲んでください。"
+
+  - expected: "$1 \\("
+    # patternの[...]内に a-zA-Z0-9 を追加
+    pattern: /([\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Han}a-zA-Z0-9])\\\(/g
+    prh: "数式 \\( の前に半角スペースが必要です"
+
+  # ルール2: `\)` とテキスト文字の間にスペースがない場合に検出
+  - expected: "\\) $1"
+    # patternの[...]内に a-zA-Z0-9 を追加
+    pattern: /\\\)([\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Han}a-zA-Z0-9])/g
+    prh: "数式 \\) の後に半角スペースが必要です"
+
+  # --- ここからデバッグ用ルール ---
+  # 日本語の代わりに、空白以外の任意の文字(`\S`)で試す
+  # - expected: $1 $
+  #   pattern: /(\S)\$/g
+  #   message: "【デバッグ用】$の前に空白以外の文字がありました。"
+  # - expected: $ $1
+  #   pattern: /\$(\S)/g
+  #   message: "【デバッグ用】$の後に空白以外の文字がありました。"
+  # - expected: 試験
+  #   pattern: テスト
+  #   message: "「テスト」を「試験」に修正してください。"
+  # --- ここまでデバッグ用ルール ---
+  
